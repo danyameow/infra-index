@@ -678,13 +678,17 @@ function updateMapColors() {
     cancelGlide();
 
     if (pointers.size === 1) {
-      gesture = {
-        type: 'pan',
-        startX: event.clientX,
-        startY: event.clientY,
-        startView: { ...view },
-        moved: false
-      };
+      if (event.pointerType === 'touch') {
+        gesture = null; 
+      } else {
+        gesture = {
+          type: 'pan',
+          startX: event.clientX,
+          startY: event.clientY,
+          startView: { ...view },
+          moved: false
+        };
+      }
     } else if (pointers.size === 2) {
       const [first, second] = [...pointers.values()];
       gesture = {
@@ -700,7 +704,7 @@ function updateMapColors() {
       }
     }
   }, { passive: true });
-
+  
   viewport.addEventListener('pointermove', (event) => {
     if (!pointers.has(event.pointerId)) return;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });

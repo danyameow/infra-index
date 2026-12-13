@@ -234,6 +234,7 @@ main {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  touch-action: pan-y;
 }
 
 .map-viewport.is-dragging { cursor: grabbing; }
@@ -944,10 +945,9 @@ main {
   }
 
   .map-section {
-    height: 70svh; 
-    height: 70dvh;
-    min-height: 420px;
-    max-height: 600px;
+    height: 100svh; 
+    height: 100dvh;
+    min-height: 500px; 
     margin: 8px -16px 0;
   }
   
