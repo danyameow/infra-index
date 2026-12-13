@@ -128,20 +128,23 @@ svg { display: block; }
 }
 
 .github-link {
-  display: flex;
+  display: inline-flex !important;
   align-items: center;
   gap: 8px;
-  text-decoration: none; 
+  text-decoration: none !important;
   transition: color 0.2s ease, opacity 0.2s ease;
 }
 
 .github-link:hover {
-  color: var(--coral);
+  color: var(--coral) !important;
   opacity: 0.8;
 }
 
 .github-link svg {
-  display: block;
+  display: inline-block !important; 
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0; 
 }
 
 /* --------------------------------------------------------------------------
