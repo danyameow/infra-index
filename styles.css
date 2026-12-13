@@ -39,7 +39,10 @@ body {
 button,
 input,
 select,
-a { font: inherit; }
+a { 
+  font: inherit; 
+  touch-action: manipulation;
+}
 
 button { cursor: pointer; }
 a { color: inherit; }

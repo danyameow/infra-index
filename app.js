@@ -694,7 +694,7 @@ function updateMapColors() {
       const mid = midpoint(first, second);
 
       gesture = {
-        type: mobileQuery.matches ? 'pan' : 'pinch', 
+        type: 'pinch', 
         startX: mid.x, 
         startY: mid.y,
         startDistance: Math.max(1, distance(first, second)),
@@ -707,7 +707,7 @@ function updateMapColors() {
       for (const pointerId of pointers.keys()) {
         try { viewport.setPointerCapture(pointerId); } catch { /* pointer already gone */ }
       }
-    }
+    }     
   }, { passive: true });  
   
   viewport.addEventListener('pointermove', (event) => {
@@ -746,7 +746,7 @@ function updateMapColors() {
       return;
     }
 
-    if (gesture.type === 'pinch' && pointers.size >= 2 && !mobileQuery.matches) {
+    if (gesture.type === 'pinch' && pointers.size >= 2) { 
       const [first, second] = [...pointers.values()].slice(0, 2);
       const mid = midpoint(first, second);
       const dist = Math.max(1, distance(first, second));
