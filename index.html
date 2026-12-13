@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Инфра-Индекс</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="favicon.svg">
+<meta name="description" content="Карта районов Москвы: 11 категорий объектов от образования и медицины до культуры, спорта и парков. Оцените обеспеченность районов для семей, молодежи и старшего поколения.">
+<meta name="theme-color" content="#F8F6F1">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#top" aria-label="Инфра-Индекс — на главную">
+    <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span>Инфра-Индекс</span>
+  </a>
+  <nav class="nav" aria-label="Основная навигация">
+    <a href="#about">Польза</a>
+    <a href="#method">Методика</a>
+  </nav>
+  <span class="header-tag">Москва · открытые данные</span>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <h1>Город в деталях</h1>
+    <div class="hero-bottom">
+	<p class="hero-desc">Узнайте, насколько обеспечены районы Москвы.<br>11 категорий объектов: от школ и поликлиник до музеев, спорта и парков.</p>  </section>
+  </section>
+
+  <section class="map-section" aria-label="Интерактивная карта районов">
+    <div class="map-stage" id="mapStage">
+      <div class="map-topline">
+        <div class="area-switcher" role="group" aria-label="Территория карты">
+          <button type="button" data-area="zelenograd" aria-pressed="false">ЗелАО</button>
+          <button type="button" data-area="moscow" aria-pressed="true">Москва</button>
+          <button type="button" data-area="tinao" aria-pressed="false">ТиНАО</button>
+        </div>
+        <p class="map-hint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6"/></svg>
+          <span>Нажмите на район</span>
+        </p>
+      </div>
+
+      <div class="map-viewport" id="mapViewport">
+        <div class="map-art" id="mapArt">
+          <svg id="moscowMap" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Карта районов Москвы">
+            <g id="districtLayer"></g>
+          </svg>
+        </div>
+      </div>
+
+      <p id="areaStatus" class="sr-only" aria-live="polite"></p>
+      <noscript><p class="map-noscript">Для интерактивной карты нужен JavaScript.</p></noscript>
+      <div class="map-tooltip" id="mapTooltip" aria-hidden="true"></div>
+
+      <div class="zoom-tools" role="group" aria-label="Масштаб карты">
+        <button type="button" id="zoomIn" aria-label="Приблизить" title="Приблизить">+</button>
+        <button type="button" id="zoomOut" aria-label="Отдалить" title="Отдалить">−</button>
+      </div>
+
+      <aside class="side-panel" id="sidePanel" aria-labelledby="panelTitle">
+        <div class="panel-head">
+          <h2 id="panelTitle">Выберите район</h2>
+          <button class="close-panel" id="closePanel" type="button" aria-label="Закрыть карточку района">×</button>
+        </div>
+        <p class="panel-copy" id="panelCopy">Выберите район на карте, чтобы увидеть его индекс обеспеченности и данные об объектах.</p>
+
+        <div class="index-block">
+          <div class="index-row">
+            <span class="index-label">Индекс обеспеченности</span>
+            <span class="index-value"><span id="indexValue">—</span><small> / 10</small></span>
+          </div>
+          <div class="fake-meter" aria-hidden="true"><span id="indexMeter"></span></div>
+          <div class="profile-control">
+            <label class="profile-label" for="profileSelect">Смотреть глазами:</label>
+            <select id="profileSelect" class="profile-select" aria-label="Профиль расчёта индекса">
+              <option value="all">Все объекты</option>
+              <option value="family">Семья с детьми</option>
+              <option value="youth">Молодёжь</option>
+              <option value="senior">Пожилые люди</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="district-facts">
+          <div><span>Население</span><b id="populationVal">—</b></div>
+          <div><span>Площадь</span><b id="areaVal">—</b></div>
+        </div>
+
+        <div class="district-details">
+          <h3 class="metric-heading">Объекты в районе</h3>
+          <div class="metric-list" id="metricList"></div>
+          <button class="metrics-expand" id="metricsExpand" type="button" aria-expanded="false">Показать все категории</button>
+          <p class="panel-foot">Индекс отражает обеспеченность района объектами, но не учитывает время пути до них.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="after-map" id="about" aria-label="Сценарии использования">
+    <div class="after-intro">
+      <p class="eyebrow">Практическая польза</p>
+      <h2>Зачем это нужно</h2>
+    </div>
+    <div class="scenario-grid">
+      <article class="scenario-card">
+        <div class="scenario-symbol" aria-hidden="true">⌖</div>
+        <h3>Найти район для жизни</h3>
+        <p>Выбираете, куда переехать? Сравните районы по 11 категориям объектов — от наличия школ и поликлиник до количества музеев и площади парков.</p>
+      </article>
+      <article class="scenario-card">
+        <div class="scenario-symbol" aria-hidden="true">▦</div>
+        <h3>Посмотреть глазами горожанина</h3>
+        <p>Переключайте профили, чтобы увидеть район с точки зрения семьи с детьми, молодёжи или людей старшего возраста.</p>
+      </article>
+      <article class="scenario-card">
+        <div class="scenario-symbol" aria-hidden="true">◎</div>
+        <h3>Найти «белые пятна»</h3>
+        <p>Оцените, насколько район обеспечен нужными объектами. Карта подсветит территории, которым стоит уделить больше внимания.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="method" aria-labelledby="methodTitle">
+    <div class="section-head">
+      <div>
+        <p class="section-eyebrow">Как это устроено</p>
+        <h2 id="methodTitle">Как рассчитывается индекс</h2>
+      </div>
+      <p class="section-lead">Никакой магии: здесь просто считаются объекты, оценивается их важность и проверяется, хватает ли этого жителям.</p>
+    </div>
+
+    <div class="method-steps">
+      <div><strong>Подсчет объектов</strong><span>Каждому объекту даются свои очки по важности (вуз весит больше, чем библиотека).</span></div>
+      <div><strong>Учет парков</strong><span>Всё суммируется. Зелёные зоны считаются не по штукам, а по площади: 1 гектар = 0,1 балла.</span></div>
+      <div><strong>Коррекция на население</strong><span>Баллы делятся на количество жителей, но с хитринкой, чтобы районы с парой тысяч человек не улетали в космос.</span></div>
+      <div><strong>Итоговая оценка</strong><span>Всё переводится в привычную шкалу от 0 до 10, где 10 — это лучший район Москвы.</span></div>
+    </div>
+
+    <details class="method-copy">
+      <summary>Подробнее о методике</summary>
+      <p>
+        За основу я взял 11 категорий социальных объектов — от школ и поликлиник до музеев, театров и спортивных комплексов. Все данные собраны из официальных открытых источников Москвы.
+      </p>
+      <p>
+        Самое сложное в рейтинге — честно всё посчитать. Я не просто складываю все объекты подряд. У каждого есть свой «вес»: например, школа даёт больше очков, чем обычная библиотека. Парки оцениваются отдельно — по их реальной площади (за каждый гектар начисляется 0,1 балла). 
+      </p>
+      <p>
+        Но есть нюанс: если просто разделить всё на население, то какой-нибудь маленький городок с одной школой на 500 человек обгонит всю Москву. Чтобы этого избежать, здесь применяется хитрый сглаживающий коэффициент. В итоге получается балл, который переводится в удобную шкалу от 0 до 10, где 10 — это самый обеспеченный инфраструктурой район города. А с помощью выпадающего списка профилей можно посмотреть на город глазами семьи с детьми, молодёжи или старшего поколения — для них важны разные объекты.
+      </p>
+    </details>
+  </section>
+
+  <footer class="footer">
+    <span>Инфра-Индекс © 2026</span>
+    <span>На основе открытых данных data.mos.ru</span>
+  </footer>
+</main>
+
+<script src="districts-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
