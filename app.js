@@ -681,38 +681,53 @@ function updateMapColors() {
       if (event.pointerType === 'touch') {
         gesture = null; 
       } else {
-        gesture = {
-          type: 'pan',
-          startX: event.clientX,
-          startY: event.clientY,
-          startView: { ...view },
-          moved: false
+        gesture = { 
+          type: 'pan', 
+          startX: event.clientX, 
+          startY: event.clientY, 
+          startView: { ...view }, 
+          moved: false 
         };
       }
     } else if (pointers.size === 2) {
       const [first, second] = [...pointers.values()];
+      const mid = midpoint(first, second);
+
       gesture = {
-        type: 'pinch',
+        type: mobileQuery.matches ? 'pan' : 'pinch', 
+        startX: mid.x, 
+        startY: mid.y,
         startDistance: Math.max(1, distance(first, second)),
-        startMid: midpoint(first, second),
+        startMid: mid,
         startView: { ...view },
-        moved: true
+        moved: false
       };
+      
       viewport.classList.add('is-dragging');
       for (const pointerId of pointers.keys()) {
         try { viewport.setPointerCapture(pointerId); } catch { /* pointer already gone */ }
       }
     }
-  }, { passive: true });
+  }, { passive: true });  
   
   viewport.addEventListener('pointermove', (event) => {
     if (!pointers.has(event.pointerId)) return;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (!gesture) return;
 
-    if (gesture.type === 'pan' && pointers.size === 1) {
-      const dx = event.clientX - gesture.startX;
-      const dy = event.clientY - gesture.startY;
+    if (gesture.type === 'pan') {
+      let currentX = event.clientX;
+      let currentY = event.clientY;
+
+      if (pointers.size === 2) {
+        const [first, second] = [...pointers.values()].slice(0, 2);
+        const mid = midpoint(first, second);
+        currentX = mid.x;
+        currentY = mid.y;
+      }
+
+      const dx = currentX - gesture.startX;
+      const dy = currentY - gesture.startY;
 
       if (!gesture.moved) {
         if (Math.hypot(dx, dy) < 4) return;
@@ -731,7 +746,7 @@ function updateMapColors() {
       return;
     }
 
-    if (gesture.type === 'pinch' && pointers.size >= 2) {
+    if (gesture.type === 'pinch' && pointers.size >= 2 && !mobileQuery.matches) {
       const [first, second] = [...pointers.values()].slice(0, 2);
       const mid = midpoint(first, second);
       const dist = Math.max(1, distance(first, second));
